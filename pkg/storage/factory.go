@@ -51,7 +51,7 @@ func NewRepositories(cfg Config) (*Repositories, error) {
 	case "memory":
 		return newMemoryRepositories()
 	default:
-		return nil, fmt.Errorf("unsupported storage type: %s", cfg.Type)
+		return nil, fmt.Errorf("不支持的存储类型：%s", cfg.Type)
 	}
 }
 

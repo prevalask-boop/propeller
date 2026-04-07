@@ -23,12 +23,12 @@ func (t *taskReq) validate() error {
 
 	if t.Schedule != "" {
 		if err := cron.ValidateCronExpression(t.Schedule); err != nil {
-			return fmt.Errorf("invalid cron expression: %w", err)
+			return fmt.Errorf("相当于 cron 表达式：%w", err)
 		}
 	}
 
 	if t.Priority < 0 || t.Priority > 100 {
-		return fmt.Errorf("priority must be between 0 and 100, got %d", t.Priority)
+		return fmt.Errorf("优先级必须流通 0 到 100 之间，已获得 %d", t.Priority)
 	}
 
 	return nil

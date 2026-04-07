@@ -137,7 +137,7 @@ func decodeFLTaskReq(_ context.Context, r *http.Request) (any, error) {
 	propletID := r.URL.Query().Get("proplet_id")
 
 	if roundID == "" {
-		return nil, errors.Join(apiutil.ErrValidation, errors.New("round_id is required"))
+		return nil, errors.Join(apiutil.ErrValidation, errors.New("round_id 为必填项"))
 	}
 
 	return flTaskReq{
@@ -176,7 +176,7 @@ func decodeFLUpdateCBORReq(_ context.Context, r *http.Request) (any, error) {
 func decodeRoundStatusReq(_ context.Context, r *http.Request) (any, error) {
 	roundID := chi.URLParam(r, "round_id")
 	if roundID == "" {
-		return nil, errors.Join(apiutil.ErrValidation, errors.New("round_id is required"))
+		return nil, errors.Join(apiutil.ErrValidation, errors.New("round_id 为必填项"))
 	}
 
 	return roundStatusReq{roundID: roundID}, nil

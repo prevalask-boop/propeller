@@ -98,14 +98,14 @@ func main() {
 	default:
 		sdktp, err := jaeger.NewProvider(ctx, svcName, cfg.OTELURL, "", cfg.TraceRatio)
 		if err != nil {
-			logger.Error("failed to initialize opentelemetry", slog.String("error", err.Error()))
+			logger.Error("初始化 opentelemetry 失败", slog.String("error", err.Error()))
 			exitCode = 1
 
 			return
 		}
 		defer func() {
 			if err := sdktp.Shutdown(ctx); err != nil {
-				logger.Error("error shutting down tracer provider", slog.Any("error", err))
+				logger.Error("关闭跟踪器提供程序时出错", slog.Any("error", err))
 			}
 		}()
 		tp = sdktp
@@ -114,7 +114,7 @@ func main() {
 
 	mqttPubSub, err := mqtt.NewPubSub(cfg.MQTTAddress, cfg.MQTTQoS, cfg.ClientID, cfg.ClientID, cfg.ClientKey, cfg.DomainID, cfg.ChannelID, cfg.MQTTTimeout, logger)
 	if err != nil {
-		logger.Error("failed to initialize mqtt pubsub", slog.String("error", err.Error()))
+		logger.Error("初始化 mqtt pubsub 失败", slog.String("error", err.Error()))
 		exitCode = 1
 
 		return
@@ -122,7 +122,7 @@ func main() {
 
 	storageCfg := storage.Config{}
 	if err := env.Parse(&storageCfg); err != nil {
-		logger.Error("failed to load storage configuration", slog.String("error", err.Error()))
+		logger.Error("加载存储配置失败", slog.String("error", err.Error()))
 		exitCode = 1
 
 		return
@@ -130,7 +130,7 @@ func main() {
 
 	repos, err := storage.NewRepositories(storageCfg)
 	if err != nil {
-		logger.Error("failed to initialize storage", slog.String("error", err.Error()))
+		logger.Error("初始化存储失败", slog.String("error", err.Error()))
 		exitCode = 1
 
 		return
@@ -138,7 +138,7 @@ func main() {
 	if repos.Closer != nil {
 		defer func() {
 			if err := repos.Closer.Close(); err != nil {
-				logger.Error("database close error", slog.Any("error", err))
+				logger.Error("数据库关闭错误", slog.Any("error", err))
 			}
 		}()
 	}
@@ -157,7 +157,7 @@ func main() {
 	svc = middleware.Metrics(counter, latency, svc)
 
 	if err := svc.Subscribe(ctx); err != nil {
-		logger.Error("failed to subscribe to manager channel", slog.String("error", err.Error()))
+		logger.Error("订阅经理频道失败", slog.String("error", err.Error()))
 		exitCode = 1
 
 		return
@@ -193,19 +193,19 @@ func main() {
 	// Coordinated shutdown: use a fresh background context because the parent ctx
 	// is already cancelled (that's what triggered the shutdown). The timeout
 	// ensures we don't wait indefinitely for in-flight operations.
-	logger.Info("initiating graceful shutdown")
+	logger.Info("启动正常关闭")
 	shutdownCtx, shutdownCancel := context.WithTimeout(context.Background(), shutdownTimeout)
 	defer shutdownCancel()
 
 	if err := svc.Shutdown(shutdownCtx); err != nil {
-		logger.Error("service shutdown error", slog.Any("error", err))
+		logger.Error("服务关闭错误", slog.Any("error", err))
 	}
 
 	if err := mqttPubSub.Disconnect(shutdownCtx); err != nil {
-		logger.Error("mqtt disconnect error", slog.Any("error", err))
+		logger.Error("mqtt 断开连接错误", slog.Any("error", err))
 	}
 
-	logger.Info("graceful shutdown complete")
+	logger.Info("优雅关闭完成")
 }
 
 func ensureManagerCredentials(cfg *config) error {
@@ -215,19 +215,19 @@ func ensureManagerCredentials(cfg *config) error {
 		case nil:
 			conf, err := propeller.LoadConfig(configPath)
 			if err != nil {
-				return fmt.Errorf("failed to load TOML configuration: %w", err)
+				return fmt.Errorf("无法加载 TOML 配置：%w", err)
 			}
 			cfg.DomainID = conf.Manager.DomainID
 			cfg.ClientID = conf.Manager.ClientID
 			cfg.ClientKey = conf.Manager.ClientKey
 			cfg.ChannelID = conf.Manager.ChannelID
 		default:
-			return fmt.Errorf("failed to load TOML configuration: %w", err)
+			return fmt.Errorf("无法加载 TOML 配置：%w", err)
 		}
 	}
 
 	if cfg.DomainID == "" || cfg.ChannelID == "" || cfg.ClientID == "" || cfg.ClientKey == "" {
-		return errors.New("MANAGER_DOMAIN_ID, MANAGER_CHANNEL_ID, MANAGER_CLIENT_ID, and MANAGER_CLIENT_KEY must be set")
+		return errors.New("必须设置 MANAGER_DOMAIN_ID、MANAGER_CHANNEL_ID、MANAGER_CLIENT_ID 和 MANAGER_CLIENT_KEY")
 	}
 
 	return nil

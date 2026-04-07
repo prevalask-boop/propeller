@@ -13,15 +13,15 @@ import (
 )
 
 var (
-	ErrDBConnection    = errors.New("badger database connection error")
-	ErrDBQuery         = errors.New("database query error")
-	ErrDBScan          = errors.New("database scan error")
-	ErrCreate          = errors.New("create error")
-	ErrUpdate          = errors.New("update error")
-	ErrDelete          = errors.New("delete error")
-	ErrTaskNotFound    = errors.New("task not found")
-	ErrPropletNotFound = errors.New("proplet not found")
-	ErrNotFound        = errors.New("not found")
+	ErrDBConnection    = errors.New("badger数据库连接错误")
+	ErrDBQuery         = errors.New("数据库查询错误")
+	ErrDBScan          = errors.New("数据库扫描错误")
+	ErrCreate          = errors.New("创建错误")
+	ErrUpdate          = errors.New("更新错误")
+	ErrDelete          = errors.New("删除错误")
+	ErrTaskNotFound    = errors.New("未找到任务")
+	ErrPropletNotFound = errors.New("未找到螺旋桨")
+	ErrNotFound        = errors.New("未找到")
 )
 
 type TaskMetrics struct {
@@ -105,7 +105,7 @@ func NewDatabase(path string) (*Database, error) {
 	opts.Logger = nil
 	db, err := badger.Open(opts)
 	if err != nil {
-		return nil, fmt.Errorf("%w: %w", ErrDBConnection, err)
+		return nil, fmt.Errorf("%w：%w", ErrDBConnection, err)
 	}
 
 	return &Database{db: db}, nil
@@ -131,7 +131,7 @@ func (d *Database) get(key []byte) ([]byte, error) {
 			return nil, ErrNotFound
 		}
 
-		return nil, fmt.Errorf("%w: %w", ErrDBQuery, err)
+		return nil, fmt.Errorf("%w：%w", ErrDBQuery, err)
 	}
 
 	return val, nil
@@ -142,7 +142,7 @@ func (d *Database) set(key, val []byte) error {
 		return txn.Set(key, val)
 	})
 	if err != nil {
-		return fmt.Errorf("%w: %w", ErrUpdate, err)
+		return fmt.Errorf("%w：%w", ErrUpdate, err)
 	}
 
 	return nil
@@ -153,7 +153,7 @@ func (d *Database) delete(key []byte) error {
 		return txn.Delete(key)
 	})
 	if err != nil {
-		return fmt.Errorf("%w: %w", ErrDelete, err)
+		return fmt.Errorf("%w：%w", ErrDelete, err)
 	}
 
 	return nil
@@ -192,7 +192,7 @@ func (d *Database) listWithPrefix(prefix []byte, offset, limit uint64) ([][]byte
 		return nil
 	})
 	if err != nil {
-		return nil, fmt.Errorf("%w: %w", ErrDBQuery, err)
+		return nil, fmt.Errorf("%w：%w", ErrDBQuery, err)
 	}
 
 	return items, nil
@@ -211,7 +211,7 @@ func (d *Database) countWithPrefix(prefix []byte) (uint64, error) {
 		return nil
 	})
 	if err != nil {
-		return 0, fmt.Errorf("%w: %w", ErrDBQuery, err)
+		return 0, fmt.Errorf("%w：%w", ErrDBQuery, err)
 	}
 
 	return count, nil

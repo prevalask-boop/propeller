@@ -37,17 +37,17 @@ type ProxyConfig struct {
 func LoadConfig(path string) (*Config, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
-		return nil, fmt.Errorf("error reading config file: %w", err)
+		return nil, fmt.Errorf("读取配置文件时错误：%w", err)
 	}
 
 	tree, err := toml.Load(string(data))
 	if err != nil {
-		return nil, fmt.Errorf("error parsing config file: %w", err)
+		return nil, fmt.Errorf("解析配置文件时错误：%w", err)
 	}
 
 	var cfg Config
 	if err := tree.Unmarshal(&cfg); err != nil {
-		return nil, fmt.Errorf("error unmarshaling config: %w", err)
+		return nil, fmt.Errorf("解组配置时错误：%w", err)
 	}
 
 	return &cfg, nil

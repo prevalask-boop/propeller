@@ -25,7 +25,7 @@ func (f *FlexStrings) UnmarshalJSON(data []byte) error {
 		}
 		var n json.Number
 		if err := json.Unmarshal(r, &n); err != nil {
-			return fmt.Errorf("inputs[%d]: expected string or number", i)
+			return fmt.Errorf("输入[%d]：期望的字符串或数字", i)
 		}
 		(*f)[i] = n.String()
 	}

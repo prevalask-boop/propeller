@@ -66,7 +66,7 @@ func (wc *WorkflowCoordinator) EvaluateConditionalExecution(ctx context.Context,
 func (wc *WorkflowCoordinator) CheckAndStartReadyTasks(ctx context.Context, workflowID string) error {
 	tasks, err := wc.getWorkflowTasks(ctx, workflowID)
 	if err != nil {
-		return fmt.Errorf("failed to get workflow tasks: %w", err)
+		return fmt.Errorf("无法获取工作流任务：%w", err)
 	}
 
 	if len(tasks) == 0 {
@@ -125,7 +125,7 @@ func (wc *WorkflowCoordinator) CheckAndStartReadyTasks(ctx context.Context, work
 func (wc *WorkflowCoordinator) OnTaskCompletion(ctx context.Context, taskID string) error {
 	t, err := wc.service.GetTask(ctx, taskID)
 	if err != nil {
-		return fmt.Errorf("failed to get completed task: %w", err)
+		return fmt.Errorf("未完成任务：%w", err)
 	}
 
 	if t.WorkflowID == "" {

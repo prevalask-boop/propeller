@@ -7,7 +7,7 @@ import (
 	"github.com/robfig/cron/v3"
 )
 
-var ErrInvalidCronExpression = errors.New("invalid cron expression")
+var ErrInvalidCronExpression = errors.New("含义的 cron 表达式")
 
 // Schedule represents a parsed cron schedule that can compute the next run time.
 type Schedule interface {

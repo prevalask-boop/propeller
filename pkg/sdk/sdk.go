@@ -157,7 +157,7 @@ func (sdk *propSDK) processRequest(method, reqURL string, data []byte, expectedR
 	}
 
 	if resp.StatusCode != expectedRespCode {
-		return []byte{}, fmt.Errorf("unexpected response code: %d", resp.StatusCode)
+		return []byte{}, fmt.Errorf("意外响应代码：%d", resp.StatusCode)
 	}
 
 	return body, nil

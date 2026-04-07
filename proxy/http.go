@@ -32,7 +32,7 @@ type HTTPProxyConfig struct {
 func (c *HTTPProxyConfig) FetchFromReg(ctx context.Context, containerPath string, chunkSize int) ([]proplet.ChunkPayload, error) {
 	repo, err := remote.NewRepository(containerPath)
 	if err != nil {
-		return nil, fmt.Errorf("failed to create repository for %s: %w", containerPath, err)
+		return nil, fmt.Errorf("未能为 %s 创建仓库：%w", containerPath, err)
 	}
 
 	c.setupAuthentication(repo)
@@ -44,20 +44,20 @@ func (c *HTTPProxyConfig) FetchFromReg(ctx context.Context, containerPath string
 
 	largestLayer, err := findLargestLayer(manifest)
 	if err != nil {
-		return nil, fmt.Errorf("failed to find layer for %s: %w", containerPath, err)
+		return nil, fmt.Errorf("未能找到 %s 的图层：%w", containerPath, err)
 	}
 
 	log.Printf("Container size: %d bytes (%.2f MB)", largestLayer.Size, float64(largestLayer.Size)/size)
 
 	layerReader, err := repo.Fetch(ctx, largestLayer)
 	if err != nil {
-		return nil, fmt.Errorf("failed to fetch layer for %s: %w", containerPath, err)
+		return nil, fmt.Errorf("未能获取 %s 的图层：%w", containerPath, err)
 	}
 	defer layerReader.Close()
 
 	data, err := io.ReadAll(layerReader)
 	if err != nil {
-		return nil, fmt.Errorf("failed to read layer for %s: %w", containerPath, err)
+		return nil, fmt.Errorf("无法读取 %s 的图层：%w", containerPath, err)
 	}
 
 	return createChunks(data, containerPath, chunkSize), nil
@@ -90,23 +90,23 @@ func (c *HTTPProxyConfig) setupAuthentication(repo *remote.Repository) {
 func (c *HTTPProxyConfig) fetchManifest(ctx context.Context, repo *remote.Repository, containerName string) (*ocispec.Manifest, error) {
 	descriptor, err := repo.Resolve(ctx, tag)
 	if err != nil {
-		return nil, fmt.Errorf("failed to resolve manifest for %s: %w", containerName, err)
+		return nil, fmt.Errorf("无法解析 %s 的清单：%w", containerName, err)
 	}
 
 	reader, err := repo.Fetch(ctx, descriptor)
 	if err != nil {
-		return nil, fmt.Errorf("failed to fetch manifest for %s: %w", containerName, err)
+		return nil, fmt.Errorf("未能获取 %s 的清单：%w", containerName, err)
 	}
 	defer reader.Close()
 
 	manifestData, err := io.ReadAll(reader)
 	if err != nil {
-		return nil, fmt.Errorf("failed to read manifest for %s: %w", containerName, err)
+		return nil, fmt.Errorf("无法读取 %s 的清单：%w", containerName, err)
 	}
 
 	var manifest ocispec.Manifest
 	if err := json.Unmarshal(manifestData, &manifest); err != nil {
-		return nil, fmt.Errorf("failed to parse manifest for %s: %w", containerName, err)
+		return nil, fmt.Errorf("无法解析 %s 的清单：%w", containerName, err)
 	}
 
 	return &manifest, nil
@@ -124,7 +124,7 @@ func findLargestLayer(manifest *ocispec.Manifest) (ocispec.Descriptor, error) {
 	}
 
 	if largestLayer.Size == 0 {
-		return ocispec.Descriptor{}, errors.New("no valid layers found in manifest")
+		return ocispec.Descriptor{}, errors.New("在清单中找不到有效层")
 	}
 
 	return largestLayer, nil

@@ -24,12 +24,12 @@ import (
 const testWorkflowID = "test-workflow"
 
 var (
-	errEmptyWorkflow    = errors.New("workflow must contain at least one task")
-	errCircularDep      = errors.New("DAG validation failed: circular dependency detected: cycle detected involving tasks task2 and task1")
-	errMissingDep       = errors.New("dependency validation failed: dependency task not found: task task1 depends on nonexistent which does not exist")
-	errInvalidRunIf     = errors.New("invalid run_if value for task task1: must be 'success' or 'failure'")
-	errWorkflowRequired = errors.New("workflow_id is required when depends_on is specified")
-	errSelfDep          = errors.New("DAG validation failed: circular dependency detected: task task1 depends on itself")
+	errEmptyWorkflow    = errors.New("工作流程必须至少包含一项任务")
+	errCircularDep      = errors.New("DAG验证失败：检测到循环依赖：检测到涉及任务 task2 和 task1 的循环")
+	errMissingDep       = errors.New("质疑验证失败：未找到依赖任务：任务 task1 依赖于不存在的 nonexistent")
+	errInvalidRunIf     = errors.New("任务 task1 的 run_if 值无效：必须是“成功”或“失败”")
+	errWorkflowRequired = errors.New("当指定depends_on时，workflow_id是必需的")
+	errSelfDep          = errors.New("DAG验证失败：检测到循环依赖：任务 task1 依赖于其自身")
 )
 
 func newService(t *testing.T) manager.Service {

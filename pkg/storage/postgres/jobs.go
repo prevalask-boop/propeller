@@ -26,7 +26,7 @@ func (r *jobRepo) Create(ctx context.Context, j job.Job) (job.Job, error) {
 
 	_, err := r.db.ExecContext(ctx, query, j.ID, j.Name, j.ExecutionMode, j.CreatedAt, j.UpdatedAt)
 	if err != nil {
-		return job.Job{}, fmt.Errorf("%w: %w", ErrCreate, err)
+		return job.Job{}, fmt.Errorf("%w：%w", ErrCreate, err)
 	}
 
 	return j, nil
@@ -41,7 +41,7 @@ func (r *jobRepo) Get(ctx context.Context, id string) (job.Job, error) {
 			return job.Job{}, ErrNotFound
 		}
 
-		return job.Job{}, fmt.Errorf("%w: %w", ErrDBQuery, err)
+		return job.Job{}, fmt.Errorf("%w：%w", ErrDBQuery, err)
 	}
 
 	return j, nil
@@ -49,12 +49,12 @@ func (r *jobRepo) Get(ctx context.Context, id string) (job.Job, error) {
 
 func (r *jobRepo) List(ctx context.Context, offset, limit uint64) (jobs []job.Job, total uint64, err error) {
 	if err = r.db.GetContext(ctx, &total, "SELECT COUNT(*) FROM jobs"); err != nil {
-		return nil, 0, fmt.Errorf("%w: %w", ErrDBQuery, err)
+		return nil, 0, fmt.Errorf("%w：%w", ErrDBQuery, err)
 	}
 
 	query := `SELECT id, name, execution_mode, created_at, updated_at FROM jobs ORDER BY created_at DESC LIMIT $1 OFFSET $2`
 	if err = r.db.SelectContext(ctx, &jobs, query, limit, offset); err != nil {
-		return nil, 0, fmt.Errorf("%w: %w", ErrDBQuery, err)
+		return nil, 0, fmt.Errorf("%w：%w", ErrDBQuery, err)
 	}
 
 	if jobs == nil {
@@ -68,7 +68,7 @@ func (r *jobRepo) Delete(ctx context.Context, id string) error {
 	query := `DELETE FROM jobs WHERE id = $1`
 
 	if _, err := r.db.ExecContext(ctx, query, id); err != nil {
-		return fmt.Errorf("%w: %w", ErrDelete, err)
+		return fmt.Errorf("%w：%w", ErrDelete, err)
 	}
 
 	return nil

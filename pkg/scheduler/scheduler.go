@@ -8,8 +8,8 @@ import (
 )
 
 var (
-	ErrNoProplet    = errors.New("no proplet was provided")
-	ErrDeadProplers = errors.New("all proplets are dead")
+	ErrNoProplet    = errors.New("没有提供推进剂")
+	ErrDeadProplers = errors.New("所有的proplets都死了")
 )
 
 type Scheduler interface {

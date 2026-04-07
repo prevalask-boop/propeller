@@ -42,27 +42,27 @@ func NewCronScheduler(tasksDB storage.TaskRepository, service Service, logger *s
 
 func (cs *cronScheduler) Start(ctx context.Context) error {
 	if err := cs.loadScheduledTasks(ctx); err != nil {
-		cs.logger.Warn("failed to load scheduled tasks from storage", slog.String("error", err.Error()))
+		cs.logger.Warn("无法从存储加载计划任务", slog.String("error", err.Error()))
 	}
 
 	ticker := time.NewTicker(cs.checkInterval)
 	defer ticker.Stop()
 
-	cs.logger.Info("cron scheduler started", slog.Duration("check_interval", cs.checkInterval))
+	cs.logger.Info("cron 调度程序已启动", slog.Duration("check_interval", cs.checkInterval))
 
 	for {
 		select {
 		case <-ctx.Done():
-			cs.logger.Info("cron scheduler stopping")
+			cs.logger.Info("cron 调度程序停止")
 
 			return ctx.Err()
 		case <-cs.stopChan:
-			cs.logger.Info("cron scheduler stopped")
+			cs.logger.Info("cron 调度程序已停止")
 
 			return nil
 		case <-ticker.C:
 			if err := cs.processScheduledTasks(ctx); err != nil {
-				cs.logger.Error("error processing scheduled tasks", slog.String("error", err.Error()))
+				cs.logger.Error("处理计划任务时出错", slog.String("error", err.Error()))
 			}
 		}
 	}
@@ -75,7 +75,7 @@ func (cs *cronScheduler) Stop() {
 func (cs *cronScheduler) ScheduleTask(ctx context.Context, taskID string) error {
 	t, err := cs.tasksDB.Get(ctx, taskID)
 	if err != nil {
-		return fmt.Errorf("failed to get task: %w", err)
+		return fmt.Errorf("获取任务失败：%w", err)
 	}
 
 	if t.Schedule == "" {
@@ -88,14 +88,14 @@ func (cs *cronScheduler) ScheduleTask(ctx context.Context, taskID string) error 
 func (cs *cronScheduler) UnscheduleTask(ctx context.Context, taskID string) error {
 	t, err := cs.tasksDB.Get(ctx, taskID)
 	if err != nil {
-		return fmt.Errorf("failed to get task: %w", err)
+		return fmt.Errorf("获取任务失败：%w", err)
 	}
 
 	t.Schedule = ""
 	t.NextRun = time.Time{}
 
 	if err := cs.tasksDB.Update(ctx, t); err != nil {
-		return fmt.Errorf("failed to unschedule task: %w", err)
+		return fmt.Errorf("无法取消计划任务：%w", err)
 	}
 
 	return nil
@@ -124,7 +124,7 @@ func (cs *cronScheduler) listAllTasks(ctx context.Context) ([]task.Task, error) 
 func (cs *cronScheduler) processScheduledTasks(ctx context.Context) error {
 	tasks, err := cs.listAllTasks(ctx)
 	if err != nil {
-		return fmt.Errorf("failed to list tasks: %w", err)
+		return fmt.Errorf("未完成订单任务：%w", err)
 	}
 
 	now := time.Now()
@@ -142,7 +142,7 @@ func (cs *cronScheduler) processScheduledTasks(ctx context.Context) error {
 		t := dueTasks[i]
 
 		if err := cs.triggerScheduledTask(ctx, t); err != nil {
-			cs.logger.Error("failed to trigger scheduled task",
+			cs.logger.Error("触发定时任务失败",
 				slog.String("task_id", t.ID),
 				slog.String("error", err.Error()))
 
@@ -151,7 +151,7 @@ func (cs *cronScheduler) processScheduledTasks(ctx context.Context) error {
 
 		if t.IsRecurring {
 			if err := cs.updateNextRun(ctx, t); err != nil {
-				cs.logger.Error("failed to update next run",
+				cs.logger.Error("无法更新下次运行",
 					slog.String("task_id", t.ID),
 					slog.String("error", err.Error()))
 			}
@@ -159,7 +159,7 @@ func (cs *cronScheduler) processScheduledTasks(ctx context.Context) error {
 			t.Schedule = ""
 			t.NextRun = time.Time{}
 			if err := cs.tasksDB.Update(ctx, t); err != nil {
-				cs.logger.Error("failed to clear schedule for one-time task",
+				cs.logger.Error("未能清除一次性任务的时间表",
 					slog.String("task_id", t.ID),
 					slog.String("error", err.Error()))
 			}
@@ -170,12 +170,12 @@ func (cs *cronScheduler) processScheduledTasks(ctx context.Context) error {
 }
 
 func (cs *cronScheduler) triggerScheduledTask(ctx context.Context, t task.Task) error {
-	cs.logger.Info("triggering scheduled task",
+	cs.logger.Info("触发计划任务",
 		slog.String("task_id", t.ID),
 		slog.String("name", t.Name))
 
 	if err := cs.service.StartTask(ctx, t.ID); err != nil {
-		return fmt.Errorf("failed to start scheduled task: %w", err)
+		return fmt.Errorf("无法启动计划任务：%w", err)
 	}
 
 	return nil
@@ -184,7 +184,7 @@ func (cs *cronScheduler) triggerScheduledTask(ctx context.Context, t task.Task) 
 func (cs *cronScheduler) updateNextRun(ctx context.Context, t task.Task) error {
 	schedule, err := cron.ParseCronExpression(t.Schedule)
 	if err != nil {
-		return fmt.Errorf("failed to parse cron expression: %w", err)
+		return fmt.Errorf("无法解析 cron 表达式：%w", err)
 	}
 
 	timezone := t.Timezone
@@ -199,10 +199,10 @@ func (cs *cronScheduler) updateNextRun(ctx context.Context, t task.Task) error {
 	t.UpdatedAt = time.Now()
 
 	if err := cs.tasksDB.Update(ctx, t); err != nil {
-		return fmt.Errorf("failed to update task next run: %w", err)
+		return fmt.Errorf("下次运行更新任务失败：%w", err)
 	}
 
-	cs.logger.Debug("updated next run for scheduled task",
+	cs.logger.Debug("更新了计划任务的下次运行",
 		slog.String("task_id", t.ID),
 		slog.Time("next_run", nextRun))
 
@@ -212,7 +212,7 @@ func (cs *cronScheduler) updateNextRun(ctx context.Context, t task.Task) error {
 func (cs *cronScheduler) loadScheduledTasks(ctx context.Context) error {
 	tasks, err := cs.listAllTasks(ctx)
 	if err != nil {
-		return fmt.Errorf("failed to list tasks: %w", err)
+		return fmt.Errorf("未完成订单任务：%w", err)
 	}
 
 	loadedCount := 0
@@ -226,7 +226,7 @@ func (cs *cronScheduler) loadScheduledTasks(ctx context.Context) error {
 		now := time.Now()
 		if t.NextRun.IsZero() || t.NextRun.Before(now) {
 			if err := cs.updateNextRun(ctx, t); err != nil {
-				cs.logger.Warn("failed to update next run for scheduled task on load",
+				cs.logger.Warn("无法更新加载时计划任务的下一次运行",
 					slog.String("task_id", t.ID),
 					slog.String("error", err.Error()))
 
@@ -239,7 +239,7 @@ func (cs *cronScheduler) loadScheduledTasks(ctx context.Context) error {
 	}
 
 	if loadedCount > 0 {
-		cs.logger.Info("loaded scheduled tasks from storage",
+		cs.logger.Info("从存储加载计划任务",
 			slog.Int("count", loadedCount))
 	}
 

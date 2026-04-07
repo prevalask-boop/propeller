@@ -18,10 +18,10 @@ func (r *metricsRepo) CreateTaskMetrics(ctx context.Context, m TaskMetrics) erro
 	key := fmt.Appendf([]byte{}, "tm:%s:%d", m.TaskID, m.Timestamp.UnixNano())
 	val, err := json.Marshal(m)
 	if err != nil {
-		return fmt.Errorf("marshal error: %w", err)
+		return fmt.Errorf("编组错误：%w", err)
 	}
 	if err := r.db.set(key, val); err != nil {
-		return fmt.Errorf("%w: %w", ErrCreate, err)
+		return fmt.Errorf("%w：%w", ErrCreate, err)
 	}
 
 	return nil
@@ -31,10 +31,10 @@ func (r *metricsRepo) CreatePropletMetrics(ctx context.Context, m PropletMetrics
 	key := fmt.Appendf([]byte{}, "pm:%s:%d", m.PropletID, m.Timestamp.UnixNano())
 	val, err := json.Marshal(m)
 	if err != nil {
-		return fmt.Errorf("marshal error: %w", err)
+		return fmt.Errorf("编组错误：%w", err)
 	}
 	if err := r.db.set(key, val); err != nil {
-		return fmt.Errorf("%w: %w", ErrCreate, err)
+		return fmt.Errorf("%w：%w", ErrCreate, err)
 	}
 
 	return nil
@@ -54,7 +54,7 @@ func (r *metricsRepo) ListTaskMetrics(ctx context.Context, taskID string, offset
 	for i, val := range values {
 		var m TaskMetrics
 		if err := json.Unmarshal(val, &m); err != nil {
-			return nil, 0, fmt.Errorf("unmarshal error: %w", err)
+			return nil, 0, fmt.Errorf("解组错误：%w", err)
 		}
 		metrics[i] = m
 	}
@@ -76,7 +76,7 @@ func (r *metricsRepo) ListPropletMetrics(ctx context.Context, propletID string, 
 	for i, val := range values {
 		var m PropletMetrics
 		if err := json.Unmarshal(val, &m); err != nil {
-			return nil, 0, fmt.Errorf("unmarshal error: %w", err)
+			return nil, 0, fmt.Errorf("解组错误：%w", err)
 		}
 		metrics[i] = m
 	}

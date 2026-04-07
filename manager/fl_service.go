@@ -19,38 +19,38 @@ func (svc *service) ConfigureExperiment(ctx context.Context, config ExperimentCo
 	}
 
 	if len(config.Participants) == 0 {
-		return errors.New("participants list is required for orchestration")
+		return errors.New("编排需要参与者列表")
 	}
 	if config.TaskWasmImage == "" {
-		return errors.New("task_wasm_image is required for WASM orchestration")
+		return errors.New("WASM 编排需要task_wasm_image")
 	}
 	if config.ModelRef == "" {
-		return errors.New("model_ref is required")
+		return errors.New("model_ref 是简单的")
 	}
 
 	if svc.flCoordinatorURL == "" || svc.httpClient == nil {
-		return errors.New("COORDINATOR_URL must be configured for HTTP-based FL coordination")
+		return errors.New("必须为基于 HTTP 的 FL 协调配置 COORDINATOR_URL")
 	}
 
 	configJSON, err := json.Marshal(config)
 	if err != nil {
-		return fmt.Errorf("failed to marshal experiment config: %w", err)
+		return fmt.Errorf("未能编组实验配置：%w", err)
 	}
 
 	experimentsURL := svc.flCoordinatorURL + "/experiments"
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, experimentsURL, bytes.NewBuffer(configJSON))
 	if err != nil {
-		return fmt.Errorf("failed to create request: %w", err)
+		return fmt.Errorf("未能创建请求：%w", err)
 	}
 	req.Header.Set("Content-Type", "application/json")
 	resp, err := svc.httpClient.Do(req)
 	if err != nil {
-		return fmt.Errorf("failed to configure experiment with HTTP coordinator: %w", err)
+		return fmt.Errorf("无法使用 HTTP 协调器配置实验：%w", err)
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK && resp.StatusCode != http.StatusCreated {
-		return fmt.Errorf("HTTP coordinator returned error: %d", resp.StatusCode)
+		return fmt.Errorf("HTTP协调器返回错误：%d", resp.StatusCode)
 	}
 
 	svc.logger.InfoContext(ctx, "Configured experiment with FL Coordinator",
@@ -84,12 +84,12 @@ func (svc *service) GetFLTask(ctx context.Context, roundID, propletID string) (F
 	}
 
 	if svc.flCoordinatorURL == "" || svc.httpClient == nil {
-		return FLTask{}, errors.New("COORDINATOR_URL must be configured")
+		return FLTask{}, errors.New("必须配置 COORDINATOR_URL")
 	}
 
 	u, err := url.Parse(svc.flCoordinatorURL + "/task")
 	if err != nil {
-		return FLTask{}, fmt.Errorf("failed to parse coordinator URL: %w", err)
+		return FLTask{}, fmt.Errorf("无法解析协调器 URL：%w", err)
 	}
 	q := u.Query()
 	q.Set("round_id", roundID)
@@ -98,23 +98,23 @@ func (svc *service) GetFLTask(ctx context.Context, roundID, propletID string) (F
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u.String(), http.NoBody)
 	if err != nil {
-		return FLTask{}, fmt.Errorf("failed to create request: %w", err)
+		return FLTask{}, fmt.Errorf("未能创建请求：%w", err)
 	}
 	resp, err := svc.httpClient.Do(req)
 	if err != nil {
-		return FLTask{}, fmt.Errorf("failed to forward task request to coordinator: %w", err)
+		return FLTask{}, fmt.Errorf("未能将任务请求转发给协调器：%w", err)
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		return FLTask{}, fmt.Errorf("coordinator returned error: %d", resp.StatusCode)
+		return FLTask{}, fmt.Errorf("协商器返回错误：%d", resp.StatusCode)
 	}
 
 	var taskResp struct {
 		Task FLTask `json:"task"`
 	}
 	if err := json.NewDecoder(resp.Body).Decode(&taskResp); err != nil {
-		return FLTask{}, fmt.Errorf("failed to decode coordinator response: %w", err)
+		return FLTask{}, fmt.Errorf("无法解码协调器响应：%w", err)
 	}
 
 	svc.logger.InfoContext(ctx, "Forwarded FL task request to coordinator", "round_id", roundID, "proplet_id", propletID)
@@ -128,32 +128,32 @@ func (svc *service) PostFLUpdate(ctx context.Context, update FLUpdate) error {
 	}
 
 	if len(update.Update) == 0 {
-		return errors.New("update data is empty")
+		return errors.New("更新数据为空")
 	}
 
 	if svc.flCoordinatorURL == "" || svc.httpClient == nil {
-		return errors.New("COORDINATOR_URL must be configured")
+		return errors.New("必须配置 COORDINATOR_URL")
 	}
 
 	updateJSON, err := json.Marshal(update)
 	if err != nil {
-		return fmt.Errorf("failed to marshal update: %w", err)
+		return fmt.Errorf("未发送更新：%w", err)
 	}
 
 	updateURL := svc.flCoordinatorURL + "/update"
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, updateURL, bytes.NewBuffer(updateJSON))
 	if err != nil {
-		return fmt.Errorf("failed to create request: %w", err)
+		return fmt.Errorf("未能创建请求：%w", err)
 	}
 	req.Header.Set("Content-Type", "application/json")
 	resp, err := svc.httpClient.Do(req)
 	if err != nil {
-		return fmt.Errorf("failed to forward update to HTTP coordinator: %w", err)
+		return fmt.Errorf("无法将转发更新到 HTTP 协调器：%w", err)
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("HTTP coordinator returned error: %d", resp.StatusCode)
+		return fmt.Errorf("HTTP协调器返回错误：%d", resp.StatusCode)
 	}
 
 	svc.logger.InfoContext(ctx, "Forwarded FL update to HTTP coordinator",
@@ -167,7 +167,7 @@ func (svc *service) PostFLUpdateCBOR(ctx context.Context, updateData []byte) err
 	var update FLUpdate
 
 	if err := cbor.Unmarshal(updateData, &update); err != nil {
-		return fmt.Errorf("failed to decode CBOR update: %w", err)
+		return fmt.Errorf("无法解码 CBOR 更新：%w", err)
 	}
 
 	return svc.PostFLUpdate(ctx, update)
@@ -179,33 +179,33 @@ func (svc *service) GetRoundStatus(ctx context.Context, roundID string) (RoundSt
 	}
 
 	if svc.flCoordinatorURL == "" || svc.httpClient == nil {
-		return RoundStatus{}, errors.New("COORDINATOR_URL must be configured")
+		return RoundStatus{}, errors.New("必须配置 COORDINATOR_URL")
 	}
 
 	u, err := url.Parse(fmt.Sprintf("%s/rounds/%s/complete", svc.flCoordinatorURL, url.PathEscape(roundID)))
 	if err != nil {
-		return RoundStatus{}, fmt.Errorf("failed to parse coordinator URL: %w", err)
+		return RoundStatus{}, fmt.Errorf("无法解析协调器 URL：%w", err)
 	}
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u.String(), http.NoBody)
 	if err != nil {
-		return RoundStatus{}, fmt.Errorf("failed to create request: %w", err)
+		return RoundStatus{}, fmt.Errorf("未能创建请求：%w", err)
 	}
 	resp, err := svc.httpClient.Do(req)
 	if err != nil {
-		return RoundStatus{}, fmt.Errorf("failed to forward round status request to coordinator: %w", err)
+		return RoundStatus{}, fmt.Errorf("未能将轮次状态请求转发给协调器：%w", err)
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		return RoundStatus{}, fmt.Errorf("coordinator returned error: %d", resp.StatusCode)
+		return RoundStatus{}, fmt.Errorf("协商器返回错误：%d", resp.StatusCode)
 	}
 
 	var statusResp struct {
 		Status RoundStatus `json:"status"`
 	}
 	if err := json.NewDecoder(resp.Body).Decode(&statusResp); err != nil {
-		return RoundStatus{}, fmt.Errorf("failed to decode coordinator response: %w", err)
+		return RoundStatus{}, fmt.Errorf("无法解码协调器响应：%w", err)
 	}
 
 	svc.logger.InfoContext(ctx, "Forwarded round status request to coordinator", "round_id", roundID)

@@ -21,11 +21,11 @@ const (
 )
 
 var (
-	errPublishTimeout     = errors.New("failed to publish due to timeout reached")
-	errSubscribeTimeout   = errors.New("failed to subscribe due to timeout reached")
-	errUnsubscribeTimeout = errors.New("failed to unsubscribe due to timeout reached")
-	errEmptyTopic         = errors.New("empty topic")
-	errEmptyID            = errors.New("empty ID")
+	errPublishTimeout     = errors.New("由于超时而未能发布")
+	errSubscribeTimeout   = errors.New("由于超时而订阅失败")
+	errUnsubscribeTimeout = errors.New("由于超时而无法取消订阅")
+	errEmptyTopic         = errors.New("空主题")
+	errEmptyID            = errors.New("空号")
 
 	aliveTopicTemplate = "m/%s/c/%s/control/proplet/alive"
 	lwtPayloadTemplate = `{"status":"offline","proplet_id":"%s"}`
@@ -178,7 +178,7 @@ func newClient(address, id, username, password, domainID, channelID string, time
 	}
 
 	opts.SetOnConnectHandler(func(_ mqtt.Client) {
-		logger.Info("MQTT connection established")
+		logger.Info("MQTT 连接已建立")
 	})
 
 	opts.SetConnectionLostHandler(func(_ mqtt.Client, err error) {
@@ -187,7 +187,7 @@ func newClient(address, id, username, password, domainID, channelID string, time
 			args = append(args, slog.Any("error", err))
 		}
 
-		logger.Info("MQTT connection lost", args...)
+		logger.Info("MQTT连接丢失", args...)
 	})
 
 	opts.SetReconnectingHandler(func(_ mqtt.Client, options *mqtt.ClientOptions) {
@@ -199,18 +199,18 @@ func newClient(address, id, username, password, domainID, channelID string, time
 			)
 		}
 
-		logger.Info("MQTT reconnecting", args...)
+		logger.Info("MQTT重连", args...)
 	})
 
 	client := mqtt.NewClient(opts)
 
 	token := client.Connect()
 	if token.Error() != nil {
-		return nil, errors.Join(errors.New("failed to connect to MQTT broker"), token.Error())
+		return nil, errors.Join(errors.New("无法连接 MQTT 代理"), token.Error())
 	}
 
 	if ok := token.WaitTimeout(timeout); !ok {
-		return nil, errors.New("timeout reached while connecting to MQTT broker")
+		return nil, errors.New("连接到 MQTT 代理时间超时")
 	}
 
 	return client, nil

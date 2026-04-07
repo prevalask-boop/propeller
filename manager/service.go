@@ -44,7 +44,7 @@ const (
 var (
 	baseTopic       = "m/%s/c/%s"
 	namegen         = namegenerator.NewGenerator()
-	errShuttingDown = errors.New("service is shutting down")
+	errShuttingDown = errors.New("服务正在关闭")
 )
 
 type service struct {
@@ -76,9 +76,9 @@ func NewService(
 		httpClient = &http.Client{
 			Timeout: 30 * time.Second,
 		}
-		logger.Info("HTTP FL Coordinator enabled", "url", coordinatorURL)
+		logger.Info("HTTP FL 协调器已启用", "url", coordinatorURL)
 	} else {
-		logger.Warn("COORDINATOR_URL not configured - FL features will not be available")
+		logger.Warn("COORDINATOR_URL 未配置 - FL 功能将不可用")
 	}
 
 	svc := &service{
@@ -145,7 +145,7 @@ func (svc *service) DeleteProplet(ctx context.Context, propletID string) error {
 	}
 
 	if p.TaskCount > 0 {
-		return fmt.Errorf("%w: proplet %s has %d active tasks", pkgerrors.ErrConflict, propletID, p.TaskCount)
+		return fmt.Errorf("%w：proplet %s 有 %d 个活动任务", pkgerrors.ErrConflict, propletID, p.TaskCount)
 	}
 
 	return svc.propletRepo.Delete(ctx, propletID)
@@ -153,13 +153,13 @@ func (svc *service) DeleteProplet(ctx context.Context, propletID string) error {
 
 func (svc *service) CreateTask(ctx context.Context, t task.Task) (task.Task, error) {
 	if len(t.DependsOn) > 0 && t.WorkflowID == "" {
-		return task.Task{}, errors.New("workflow_id is required when depends_on is specified")
+		return task.Task{}, errors.New("当指定depends_on时，workflow_id是必需的")
 	}
 
 	if len(t.DependsOn) > 0 && t.WorkflowID != "" {
 		workflowTasks, err := svc.getWorkflowTasks(ctx, t.WorkflowID)
 		if err != nil {
-			return task.Task{}, fmt.Errorf("failed to get workflow tasks: %w", err)
+			return task.Task{}, fmt.Errorf("无法获取工作流任务：%w", err)
 		}
 
 		allTasks := make([]task.Task, len(workflowTasks), len(workflowTasks)+1)
@@ -167,11 +167,11 @@ func (svc *service) CreateTask(ctx context.Context, t task.Task) (task.Task, err
 		allTasks = append(allTasks, t)
 
 		if err := dag.ValidateDependenciesExist(allTasks); err != nil {
-			return task.Task{}, fmt.Errorf("dependency validation failed: %w", err)
+			return task.Task{}, fmt.Errorf("质疑验证失败：%w", err)
 		}
 
 		if err := dag.ValidateDAG(allTasks); err != nil {
-			return task.Task{}, fmt.Errorf("DAG validation failed: %w", err)
+			return task.Task{}, fmt.Errorf("DAG验证失败：%w", err)
 		}
 	}
 
@@ -190,7 +190,7 @@ func (svc *service) CreateTask(ctx context.Context, t task.Task) (task.Task, err
 	if t.Schedule != "" {
 		schedule, err := cron.ParseCronExpression(t.Schedule)
 		if err != nil {
-			return task.Task{}, fmt.Errorf("invalid cron expression: %w", err)
+			return task.Task{}, fmt.Errorf("相当于 cron 表达式：%w", err)
 		}
 
 		timezone := t.Timezone
@@ -217,7 +217,7 @@ func (svc *service) CreateTask(ctx context.Context, t task.Task) (task.Task, err
 
 func (svc *service) CreateWorkflow(ctx context.Context, tasks []task.Task) ([]task.Task, error) {
 	if len(tasks) == 0 {
-		return nil, errors.New("workflow must contain at least one task")
+		return nil, errors.New("工作流程必须至少包含一项任务")
 	}
 
 	workflowID := uuid.NewString()
@@ -238,16 +238,16 @@ func (svc *service) CreateWorkflow(ctx context.Context, tasks []task.Task) ([]ta
 	}
 
 	if err := dag.ValidateDependenciesExist(tasks); err != nil {
-		return nil, fmt.Errorf("dependency validation failed: %w", err)
+		return nil, fmt.Errorf("质疑验证失败：%w", err)
 	}
 
 	if err := dag.ValidateDAG(tasks); err != nil {
-		return nil, fmt.Errorf("DAG validation failed: %w", err)
+		return nil, fmt.Errorf("DAG验证失败：%w", err)
 	}
 
 	for i := range tasks {
 		if tasks[i].RunIf != "" && tasks[i].RunIf != task.RunIfSuccess && tasks[i].RunIf != task.RunIfFailure {
-			return nil, fmt.Errorf("invalid run_if value for task %s: must be 'success' or 'failure'", tasks[i].ID)
+			return nil, fmt.Errorf("任务 %s 的 run_if 值无效：必须是“成功”或“失败”", tasks[i].ID)
 		}
 	}
 
@@ -261,7 +261,7 @@ func (svc *service) CreateWorkflow(ctx context.Context, tasks []task.Task) ([]ta
 				_ = svc.taskRepo.Delete(ctx, created.ID)
 			}
 
-			return nil, fmt.Errorf("failed to create task %s: %w", t.ID, err)
+			return nil, fmt.Errorf("未能创建任务 %s: %w", t.ID, err)
 		}
 		createdTasks = append(createdTasks, created)
 	}
@@ -271,7 +271,7 @@ func (svc *service) CreateWorkflow(ctx context.Context, tasks []task.Task) ([]ta
 
 func (svc *service) CreateJob(ctx context.Context, name string, tasks []task.Task, executionMode string) (string, []task.Task, error) {
 	if len(tasks) == 0 {
-		return "", nil, errors.New("job must contain at least one task")
+		return "", nil, errors.New("作业必须包含至少一项任务")
 	}
 
 	jobID := uuid.NewString()
@@ -293,11 +293,11 @@ func (svc *service) CreateJob(ctx context.Context, name string, tasks []task.Tas
 	}
 
 	if err := dag.ValidateDependenciesExist(tasks); err != nil {
-		return "", nil, fmt.Errorf("dependency validation failed: %w", err)
+		return "", nil, fmt.Errorf("质疑验证失败：%w", err)
 	}
 
 	if err := dag.ValidateDAG(tasks); err != nil {
-		return "", nil, fmt.Errorf("DAG validation failed: %w", err)
+		return "", nil, fmt.Errorf("DAG验证失败：%w", err)
 	}
 
 	if svc.jobRepo != nil {
@@ -309,7 +309,7 @@ func (svc *service) CreateJob(ctx context.Context, name string, tasks []task.Tas
 			UpdatedAt:     now,
 		}
 		if _, err := svc.jobRepo.Create(ctx, storedJob); err != nil {
-			return "", nil, fmt.Errorf("failed to create job: %w", err)
+			return "", nil, fmt.Errorf("未能创建作业：%w", err)
 		}
 	}
 
@@ -326,7 +326,7 @@ func (svc *service) CreateJob(ctx context.Context, name string, tasks []task.Tas
 				_ = svc.jobRepo.Delete(ctx, jobID)
 			}
 
-			return "", nil, fmt.Errorf("failed to create task %s: %w", t.ID, err)
+			return "", nil, fmt.Errorf("未能创建任务 %s: %w", t.ID, err)
 		}
 		createdTasks = append(createdTasks, created)
 	}
@@ -555,7 +555,7 @@ func (svc *service) UpdateTask(ctx context.Context, t task.Task) (task.Task, err
 	if t.Schedule != "" && t.Schedule != dbT.Schedule {
 		schedule, err := cron.ParseCronExpression(t.Schedule)
 		if err != nil {
-			return task.Task{}, fmt.Errorf("invalid cron expression: %w", err)
+			return task.Task{}, fmt.Errorf("相当于 cron 表达式：%w", err)
 		}
 
 		timezone := t.Timezone
@@ -637,7 +637,7 @@ func (svc *service) StartTask(ctx context.Context, taskID string) error {
 			return err
 		}
 		if !p.Alive {
-			return fmt.Errorf("specified proplet %s is not alive", t.PropletID)
+			return fmt.Errorf("指定的 proplet %s 不存在", t.PropletID)
 		}
 	}
 
@@ -715,7 +715,7 @@ func (svc *service) StartJob(ctx context.Context, jobID string) error {
 	}
 
 	if len(tasks) == 0 {
-		return fmt.Errorf("job %s has no tasks", jobID)
+		return fmt.Errorf("作业 %s 没有任务", jobID)
 	}
 
 	var executionMode string
@@ -729,15 +729,15 @@ func (svc *service) StartJob(ctx context.Context, jobID string) error {
 		executionMode = strings.TrimSpace(os.Getenv(EnvJobExecutionMode))
 	}
 	if executionMode == "" {
-		return fmt.Errorf("%s must be set", EnvJobExecutionMode)
+		return fmt.Errorf("必须设置%s", EnvJobExecutionMode)
 	}
 
 	if err := dag.ValidateDependenciesExist(tasks); err != nil {
-		return fmt.Errorf("dependency validation failed: %w", err)
+		return fmt.Errorf("质疑验证失败：%w", err)
 	}
 
 	if err := dag.ValidateDAG(tasks); err != nil {
-		return fmt.Errorf("DAG validation failed: %w", err)
+		return fmt.Errorf("DAG验证失败：%w", err)
 	}
 
 	switch executionMode {
@@ -748,7 +748,7 @@ func (svc *service) StartJob(ctx context.Context, jobID string) error {
 	case ExecutionModeConfigurable:
 		return svc.startJobConfigurable(ctx, tasks)
 	default:
-		return fmt.Errorf("invalid %s: %q (allowed: %q, %q, %q)", EnvJobExecutionMode, executionMode, ExecutionModeParallel, ExecutionModeSequential, ExecutionModeConfigurable)
+		return fmt.Errorf("允许无效%s：%q（：%q、%q、%q）", EnvJobExecutionMode, executionMode, ExecutionModeParallel, ExecutionModeSequential, ExecutionModeConfigurable)
 	}
 }
 
@@ -846,10 +846,10 @@ func (svc *service) StartCronScheduler(ctx context.Context) error {
 
 func (svc *service) Shutdown(ctx context.Context) error {
 	svc.shuttingDown.Store(true)
-	svc.logger.Info("shutdown initiated, stopping running tasks")
+	svc.logger.Info("启动关闭，停止正在运行的任务")
 
 	if err := svc.signalStopToActiveTasks(ctx); err != nil {
-		svc.logger.Error("failed to signal stop to active tasks", slog.Any("error", err))
+		svc.logger.Error("未能向活动任务发出停止信号", slog.Any("error", err))
 	}
 
 	// Wait for in-flight FL round goroutines with timeout.
@@ -861,20 +861,20 @@ func (svc *service) Shutdown(ctx context.Context) error {
 
 	select {
 	case <-done:
-		svc.logger.Info("all in-flight goroutines completed")
+		svc.logger.Info("所有运行中的goroutine均已完成")
 	case <-ctx.Done():
-		svc.logger.Warn("shutdown timeout waiting for in-flight goroutines")
+		svc.logger.Warn("等待运行中的goroutine的关闭超时")
 	}
 
 	waitCtx, cancel := context.WithTimeout(ctx, shutdownTaskStopWait)
 	defer cancel()
 
 	if err := svc.waitForActiveTasks(waitCtx); err != nil && !errors.Is(err, context.DeadlineExceeded) && !errors.Is(err, context.Canceled) {
-		svc.logger.Warn("failed while waiting for active tasks to settle", slog.Any("error", err))
+		svc.logger.Warn("等待活动任务解决时失败", slog.Any("error", err))
 	}
 
 	if err := svc.interruptRunningTasks(ctx); err != nil {
-		svc.logger.Error("failed to interrupt running tasks", slog.Any("error", err))
+		svc.logger.Error("中断正在运行的任务失败", slog.Any("error", err))
 	}
 
 	return nil
@@ -883,7 +883,7 @@ func (svc *service) Shutdown(ctx context.Context) error {
 func (svc *service) RecoverInterruptedTasks(ctx context.Context) error {
 	allTasks, err := svc.listAllTasks(ctx)
 	if err != nil {
-		return fmt.Errorf("failed to list tasks: %w", err)
+		return fmt.Errorf("未完成订单任务：%w", err)
 	}
 
 	now := time.Now()
@@ -905,14 +905,14 @@ func (svc *service) RecoverInterruptedTasks(ctx context.Context) error {
 
 			propletID, err := svc.taskPropletRepo.Get(ctx, t.ID)
 			if err != nil {
-				svc.logger.Warn("no proplet mapping for interrupted task, skipping stop", slog.String("task_id", t.ID), slog.Any("error", err))
+				svc.logger.Warn("没有中断任务的 proplet 映射，跳过停止", slog.String("task_id", t.ID), slog.Any("error", err))
 			} else {
 				stopPayload := map[string]any{
 					"id":         t.ID,
 					"proplet_id": propletID,
 				}
 				if err := svc.pubsub.Publish(ctx, stopTopic, stopPayload); err != nil {
-					svc.logger.Warn("failed to send stop command for interrupted task", slog.String("task_id", t.ID), slog.Any("error", err))
+					svc.logger.Warn("无法为中断的任务发送停止命令", slog.String("task_id", t.ID), slog.Any("error", err))
 				} else {
 					// Give proplets a small window to observe the stop signal before marking failed.
 					timer := time.NewTimer(shutdownTaskStopWait)
@@ -928,7 +928,7 @@ func (svc *service) RecoverInterruptedTasks(ctx context.Context) error {
 			t.Error = "interrupted by shutdown"
 			t.UpdatedAt = now
 			if err := svc.taskRepo.Update(ctx, t); err != nil {
-				svc.logger.Error("failed to recover interrupted task", slog.String("task_id", t.ID), slog.Any("error", err))
+				svc.logger.Error("无法恢复中断的任务", slog.String("task_id", t.ID), slog.Any("error", err))
 
 				return
 			}
@@ -938,7 +938,7 @@ func (svc *service) RecoverInterruptedTasks(ctx context.Context) error {
 	wg.Wait()
 
 	if count := recovered.Load(); count > 0 {
-		svc.logger.Info("recovered interrupted tasks", slog.Int64("count", count))
+		svc.logger.Info("恢复中断的任务", slog.Int64("count", count))
 	}
 
 	return nil
@@ -970,7 +970,7 @@ func (svc *service) checkTaskDependencies(ctx context.Context, taskID string, t 
 	for _, depID := range t.DependsOn {
 		dep, err := svc.GetTask(ctx, depID)
 		if err != nil {
-			return fmt.Errorf("failed to get dependency task %s: %w", depID, err)
+			return fmt.Errorf("未能获取依赖项任务 %s：%w", depID, err)
 		}
 		if dep.State != task.Completed && dep.State != task.Failed && dep.State != task.Skipped {
 			if t.WorkflowID != "" {
@@ -979,7 +979,7 @@ func (svc *service) checkTaskDependencies(ctx context.Context, taskID string, t 
 				}
 			}
 
-			return fmt.Errorf("task %s has unmet dependencies", taskID)
+			return fmt.Errorf("任务 %s 具有未满足的依赖", taskID)
 		}
 	}
 
@@ -997,7 +997,7 @@ func (svc *service) startJobParallel(ctx context.Context, tasks []task.Task) err
 			go func(taskID string) {
 				defer wg.Done()
 				if err := svc.StartTask(ctx, taskID); err != nil {
-					errCh <- fmt.Errorf("failed to start task %s: %w", taskID, err)
+					errCh <- fmt.Errorf("无法启动任务 %s: %w", taskID, err)
 				}
 			}(t.ID)
 		}
@@ -1026,7 +1026,7 @@ func (svc *service) startJobSequential(ctx context.Context, tasks []task.Task) e
 			if err := svc.StartTask(ctx, t.ID); err != nil {
 				svc.stopJobTasks(ctx, tasks)
 
-				return fmt.Errorf("failed to start task %s: %w", t.ID, err)
+				return fmt.Errorf("无法启动任务 %s: %w", t.ID, err)
 			}
 		}
 	}
@@ -1037,7 +1037,7 @@ func (svc *service) startJobSequential(ctx context.Context, tasks []task.Task) e
 func (svc *service) startJobConfigurable(ctx context.Context, tasks []task.Task) error {
 	sorted, err := dag.TopologicalSort(tasks)
 	if err != nil {
-		return fmt.Errorf("failed to sort tasks: %w", err)
+		return fmt.Errorf("未能对任务进行排序：%w", err)
 	}
 
 	completed := make(map[string]task.State)
@@ -1048,7 +1048,7 @@ func (svc *service) startJobConfigurable(ctx context.Context, tasks []task.Task)
 		if err := svc.StartTask(ctx, t.ID); err != nil {
 			svc.stopJobTasks(ctx, tasks)
 
-			return fmt.Errorf("failed to start task %s: %w", t.ID, err)
+			return fmt.Errorf("无法启动任务 %s: %w", t.ID, err)
 		}
 	}
 
@@ -1089,10 +1089,10 @@ func (svc *service) handle(ctx context.Context) func(topic string, msg map[strin
 func (svc *service) createPropletHandler(ctx context.Context, msg map[string]any) error {
 	propletID, ok := msg["proplet_id"].(string)
 	if !ok {
-		return errors.New("invalid proplet_id")
+		return errors.New("无效的proplet_id")
 	}
 	if propletID == "" {
-		return errors.New("proplet id is empty")
+		return errors.New("proplet id 为空")
 	}
 
 	meta := maps.GetMap(msg, "metadata")
@@ -1124,10 +1124,10 @@ func (svc *service) createPropletHandler(ctx context.Context, msg map[string]any
 func (svc *service) updateLivenessHandler(ctx context.Context, msg map[string]any) error {
 	propletID, ok := msg["proplet_id"].(string)
 	if !ok {
-		return errors.New("invalid proplet_id")
+		return errors.New("无效的proplet_id")
 	}
 	if propletID == "" {
-		return errors.New("proplet id is empty")
+		return errors.New("proplet id 为空")
 	}
 
 	p, err := svc.GetProplet(ctx, propletID)
@@ -1153,10 +1153,10 @@ func (svc *service) updateLivenessHandler(ctx context.Context, msg map[string]an
 func (svc *service) updateResultsHandler(ctx context.Context, msg map[string]any) error {
 	taskID, ok := msg["task_id"].(string)
 	if !ok {
-		return errors.New("invalid task_id")
+		return errors.New("无效的任务 ID")
 	}
 	if taskID == "" {
-		return errors.New("task id is empty")
+		return errors.New("任务id为空")
 	}
 
 	t, err := svc.GetTask(ctx, taskID)
@@ -1309,7 +1309,7 @@ func (svc *service) parseRoundStartMessage(roundCtx context.Context, msg map[str
 	if !ok || roundID == "" {
 		svc.logger.ErrorContext(roundCtx, "missing or invalid round_id")
 
-		return roundConfig{}, errors.New("invalid round_id")
+		return roundConfig{}, errors.New("无效的 round_id")
 	}
 
 	if roundCtx.Err() != nil {
@@ -1322,21 +1322,21 @@ func (svc *service) parseRoundStartMessage(roundCtx context.Context, msg map[str
 	if !ok || modelURI == "" {
 		svc.logger.ErrorContext(roundCtx, "missing or invalid model_uri")
 
-		return roundConfig{}, errors.New("invalid model_uri")
+		return roundConfig{}, errors.New("无效 model_uri")
 	}
 
 	taskWasmImage, ok := msg["task_wasm_image"].(string)
 	if !ok || taskWasmImage == "" {
 		svc.logger.ErrorContext(roundCtx, "missing or invalid task_wasm_image")
 
-		return roundConfig{}, errors.New("invalid task_wasm_image")
+		return roundConfig{}, errors.New("无效的task_wasm_image")
 	}
 
 	participantsRaw, ok := msg["participants"].([]any)
 	if !ok || len(participantsRaw) == 0 {
 		svc.logger.ErrorContext(roundCtx, "missing or invalid participants")
 
-		return roundConfig{}, errors.New("invalid participants")
+		return roundConfig{}, errors.New("无效参与者")
 	}
 
 	hyperparams, _ := msg["hyperparams"].(map[string]any)
@@ -1458,15 +1458,15 @@ func (svc *service) createRoundTask(config roundConfig, propletID string) task.T
 func (svc *service) handleTaskMetrics(ctx context.Context, msg map[string]any) error {
 	taskID, ok := msg["task_id"].(string)
 	if !ok {
-		return errors.New("invalid task_id")
+		return errors.New("无效的任务 ID")
 	}
 	if taskID == "" {
-		return errors.New("task id is empty")
+		return errors.New("任务id为空")
 	}
 
 	propletID, ok := msg["proplet_id"].(string)
 	if !ok {
-		return errors.New("invalid proplet_id")
+		return errors.New("无效的proplet_id")
 	}
 
 	taskMetrics := TaskMetrics{
@@ -1503,10 +1503,10 @@ func (svc *service) handleTaskMetrics(ctx context.Context, msg map[string]any) e
 func (svc *service) handlePropletMetrics(ctx context.Context, msg map[string]any) error {
 	propletID, ok := msg["proplet_id"].(string)
 	if !ok {
-		return errors.New("invalid proplet_id")
+		return errors.New("无效的proplet_id")
 	}
 	if propletID == "" {
-		return errors.New("proplet id is empty")
+		return errors.New("proplet id 为空")
 	}
 	namespace, _ := msg["namespace"].(string)
 
@@ -1730,7 +1730,7 @@ func (svc *service) getJobTasks(ctx context.Context, jobID string) ([]task.Task,
 func (svc *service) interruptRunningTasks(ctx context.Context) error {
 	allTasks, err := svc.listAllTasks(ctx)
 	if err != nil {
-		return fmt.Errorf("failed to list tasks: %w", err)
+		return fmt.Errorf("未完成订单任务：%w", err)
 	}
 
 	now := time.Now()
@@ -1743,11 +1743,11 @@ func (svc *service) interruptRunningTasks(ctx context.Context) error {
 			t.FinishTime = now
 			t.UpdatedAt = now
 			if err := svc.taskRepo.Update(ctx, *t); err != nil {
-				svc.logger.Error("failed to interrupt task", slog.String("task_id", t.ID), slog.Any("error", err))
+				svc.logger.Error("中断任务失败", slog.String("task_id", t.ID), slog.Any("error", err))
 
 				continue
 			}
-			svc.logger.Info("task interrupted", slog.String("task_id", t.ID), slog.String("previous_state", prevState.String()))
+			svc.logger.Info("任务中断", slog.String("task_id", t.ID), slog.String("previous_state", prevState.String()))
 		}
 	}
 
@@ -1757,7 +1757,7 @@ func (svc *service) interruptRunningTasks(ctx context.Context) error {
 func (svc *service) signalStopToActiveTasks(ctx context.Context) error {
 	allTasks, err := svc.listAllTasks(ctx)
 	if err != nil {
-		return fmt.Errorf("failed to list tasks: %w", err)
+		return fmt.Errorf("未完成订单任务：%w", err)
 	}
 
 	stopTopic := svc.baseTopic + "/control/manager/stop"
@@ -1772,7 +1772,7 @@ func (svc *service) signalStopToActiveTasks(ctx context.Context) error {
 		if mappedPropletID, err := svc.taskPropletRepo.Get(ctx, t.ID); err == nil {
 			propletID = mappedPropletID
 		} else if propletID == "" {
-			svc.logger.Warn("no proplet mapping for active task, skipping stop", slog.String("task_id", t.ID), slog.Any("error", err))
+			svc.logger.Warn("活动任务没有 proplet 映射，跳过停止", slog.String("task_id", t.ID), slog.Any("error", err))
 
 			continue
 		}
@@ -1782,7 +1782,7 @@ func (svc *service) signalStopToActiveTasks(ctx context.Context) error {
 			"proplet_id": propletID,
 		}
 		if err := svc.pubsub.Publish(ctx, stopTopic, stopPayload); err != nil {
-			svc.logger.Warn("failed to send stop command for active task", slog.String("task_id", t.ID), slog.Any("error", err))
+			svc.logger.Warn("无法为活动任务发送停止命令", slog.String("task_id", t.ID), slog.Any("error", err))
 
 			continue
 		}
@@ -1790,7 +1790,7 @@ func (svc *service) signalStopToActiveTasks(ctx context.Context) error {
 	}
 
 	if stopped > 0 {
-		svc.logger.Info("sent stop commands to active tasks", slog.Int("count", stopped))
+		svc.logger.Info("向活动任务发送停止命令", slog.Int("count", stopped))
 	}
 
 	return nil
@@ -1803,7 +1803,7 @@ func (svc *service) waitForActiveTasks(ctx context.Context) error {
 	for {
 		allTasks, err := svc.listAllTasks(ctx)
 		if err != nil {
-			return fmt.Errorf("failed to list tasks: %w", err)
+			return fmt.Errorf("未完成订单任务：%w", err)
 		}
 
 		activeCount := 0

@@ -9,8 +9,8 @@ import (
 )
 
 var (
-	ErrCircularDependency = errors.New("circular dependency detected")
-	ErrMissingDependency  = errors.New("dependency task not found")
+	ErrCircularDependency = errors.New("检测到循环依赖")
+	ErrMissingDependency  = errors.New("未找到依赖任务")
 )
 
 func ValidateDAG(tasks []task.Task) error {
@@ -23,7 +23,7 @@ func ValidateDAG(tasks []task.Task) error {
 	for i := range tasks {
 		t := &tasks[i]
 		if slices.Contains(t.DependsOn, t.ID) {
-			return fmt.Errorf("%w: task %s depends on itself", ErrCircularDependency, t.ID)
+			return fmt.Errorf("%w：任务 %s 依赖于其自身", ErrCircularDependency, t.ID)
 		}
 	}
 
@@ -46,7 +46,7 @@ func ValidateDAG(tasks []task.Task) error {
 					return err
 				}
 			} else if recStack[depID] {
-				return fmt.Errorf("%w: cycle detected involving tasks %s and %s", ErrCircularDependency, taskID, depID)
+				return fmt.Errorf("%w：检测到涉及任务 %s 和 %s 的循环", ErrCircularDependency, taskID, depID)
 			}
 		}
 
@@ -78,7 +78,7 @@ func ValidateDependenciesExist(tasks []task.Task) error {
 		t := &tasks[i]
 		for _, depID := range t.DependsOn {
 			if !taskMap[depID] {
-				return fmt.Errorf("%w: task %s depends on %s which does not exist", ErrMissingDependency, t.ID, depID)
+				return fmt.Errorf("%w：任务 %s 依赖于不存在的 %s", ErrMissingDependency, t.ID, depID)
 			}
 		}
 	}
@@ -140,7 +140,7 @@ func TopologicalSort(tasks []task.Task) ([]task.Task, error) {
 	}
 
 	if len(result) != len(tasks) {
-		return nil, errors.New("topological sort failed: not all tasks processed (possible cycle)")
+		return nil, errors.New("拓扑排序失败：未处理所有任务（可能存在循环）")
 	}
 
 	return result, nil

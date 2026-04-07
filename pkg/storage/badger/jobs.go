@@ -23,10 +23,10 @@ func (r *jobRepo) Create(ctx context.Context, j job.Job) (job.Job, error) {
 	key := []byte("job:" + j.ID)
 	val, err := json.Marshal(j)
 	if err != nil {
-		return job.Job{}, fmt.Errorf("marshal error: %w", err)
+		return job.Job{}, fmt.Errorf("编组错误：%w", err)
 	}
 	if err := r.db.set(key, val); err != nil {
-		return job.Job{}, fmt.Errorf("%w: %w", ErrCreate, err)
+		return job.Job{}, fmt.Errorf("%w：%w", ErrCreate, err)
 	}
 
 	return j, nil
@@ -40,7 +40,7 @@ func (r *jobRepo) Get(ctx context.Context, id string) (job.Job, error) {
 	}
 	var j job.Job
 	if err := json.Unmarshal(val, &j); err != nil {
-		return job.Job{}, fmt.Errorf("unmarshal error: %w", err)
+		return job.Job{}, fmt.Errorf("解组错误：%w", err)
 	}
 
 	return j, nil
@@ -60,7 +60,7 @@ func (r *jobRepo) List(ctx context.Context, offset, limit uint64) (jobs []job.Jo
 	for i, val := range values {
 		var j job.Job
 		if err := json.Unmarshal(val, &j); err != nil {
-			return nil, 0, fmt.Errorf("unmarshal error: %w", err)
+			return nil, 0, fmt.Errorf("解组错误：%w", err)
 		}
 		jobs[i] = j
 	}

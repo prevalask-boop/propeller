@@ -16,7 +16,7 @@ func NewTaskPropletRepository(db *Database) TaskPropletRepository {
 func (r *taskPropletRepo) Create(ctx context.Context, taskID, propletID string) error {
 	key := []byte("map:task:" + taskID)
 	if err := r.db.set(key, []byte(propletID)); err != nil {
-		return fmt.Errorf("%w: %w", ErrCreate, err)
+		return fmt.Errorf("%w：%w", ErrCreate, err)
 	}
 
 	return nil
