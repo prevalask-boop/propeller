@@ -27,7 +27,7 @@ Example:
 	Run: func(cmd *cobra.Command, args []string) {
 		domainID, channelID, numExisting, err := readExistingConfig(fileName)
 		if err != nil {
-			logErrorCmd(*cmd, fmt.Errorf("failed to read %s: %w", fileName, err))
+			logErrorCmd(*cmd, fmt.Errorf("读取 %s 失败：%w", fileName, err))
 
 			return
 		}
@@ -48,7 +48,7 @@ Example:
 					Value(&username).
 					Validate(func(str string) error {
 						if str == "" {
-							return errors.New("username is required")
+							return errors.New("用户名是必需的")
 						}
 
 						return nil
@@ -59,7 +59,7 @@ Example:
 					Value(&password).
 					Validate(func(str string) error {
 						if str == "" {
-							return errors.New("password is required")
+							return errors.New("需要密码")
 						}
 						u := smqSDK.Login{
 							Username: username,
@@ -84,7 +84,7 @@ Example:
 						default:
 							numNew, err = strconv.Atoi(str)
 							if err != nil || numNew < 1 {
-								return errors.New("number of proplets must be a positive integer")
+								return errors.New("proplets 的数量必须是正整数")
 							}
 						}
 
@@ -147,7 +147,7 @@ channel_id = "%s"
 
 		existing, err := os.ReadFile(fileName)
 		if err != nil {
-			logErrorCmd(*cmd, fmt.Errorf("failed to read %s: %w", fileName, err))
+			logErrorCmd(*cmd, fmt.Errorf("读取 %s 失败：%w", fileName, err))
 
 			return
 		}
@@ -160,7 +160,7 @@ channel_id = "%s"
 		}
 
 		if err := os.WriteFile(fileName, []byte(content), filePermission); err != nil {
-			logErrorCmd(*cmd, fmt.Errorf("failed to write %s: %w", fileName, err))
+			logErrorCmd(*cmd, fmt.Errorf("写入 %s 失败：%w", fileName, err))
 
 			return
 		}
@@ -177,12 +177,12 @@ func readExistingConfig(path string) (domainID, channelID string, numExisting in
 
 	manager, ok := tree.Get("manager").(*toml.Tree)
 	if !ok {
-		return "", "", 0, errors.New("missing [manager] section in config file")
+		return "", "", 0, errors.New("配置文件中缺少 [manager] 部分")
 	}
 	domainID, _ = manager.Get("domain_id").(string)
 	channelID, _ = manager.Get("channel_id").(string)
 	if domainID == "" || channelID == "" {
-		return "", "", 0, errors.New("domain_id and channel_id are required in [manager] section")
+		return "", "", 0, errors.New("[manager] 部分需要domain_id 和channel_id")
 	}
 
 	numExisting = countExistingProplets(tree)

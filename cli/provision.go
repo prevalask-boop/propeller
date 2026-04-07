@@ -14,11 +14,11 @@ import (
 )
 
 var (
-	errFailedToCreateToken      = errors.New("failed to create access token")
-	errFailedToCreateDomain     = errors.New("failed to create domain")
-	errFailedChannelCreation    = errors.New("failed to create channel")
-	errFailedClientCreation     = errors.New("failed to create client")
-	errFailedConnectionCreation = errors.New("failed to create connection")
+	errFailedToCreateToken      = errors.New("未能创建访问令牌")
+	errFailedToCreateDomain     = errors.New("创建域失败")
+	errFailedChannelCreation    = errors.New("创建频道失败")
+	errFailedClientCreation     = errors.New("创建客户端失败")
+	errFailedConnectionCreation = errors.New("创建连接失败")
 
 	smqsdk   smqSDK.SDK
 	namegen  = namegenerator.NewGenerator()
@@ -60,7 +60,7 @@ var provisionCmd = &cobra.Command{
 					Value(&username).
 					Validate(func(str string) error {
 						if str == "" {
-							return errors.New("username is required")
+							return errors.New("用户名是必需的")
 						}
 
 						return nil
@@ -71,7 +71,7 @@ var provisionCmd = &cobra.Command{
 					Value(&password).
 					Validate(func(str string) error {
 						if str == "" {
-							return errors.New("password is required")
+							return errors.New("需要密码")
 						}
 						u := smqSDK.Login{
 							Username: username,
@@ -96,9 +96,9 @@ var provisionCmd = &cobra.Command{
 				huh.NewSelect[string]().
 					Title("Select your domain permission").
 					Options(
-						huh.NewOption("admin", "admin"),
-						huh.NewOption("edit", "edit"),
-						huh.NewOption("view", "view"),
+						huh.NewOption("管理员", "admin"),
+						huh.NewOption("编辑", "edit"),
+						huh.NewOption("查看", "view"),
 					).
 					Value(&domainPermission).
 					Validate(func(str string) error {
@@ -153,7 +153,7 @@ var provisionCmd = &cobra.Command{
 						default:
 							numProplets, err = strconv.Atoi(str)
 							if err != nil || numProplets < 1 {
-								return errors.New("number of proplets must be a positive integer")
+								return errors.New("proplets 的数量必须是正整数")
 							}
 						}
 

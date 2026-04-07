@@ -15,15 +15,15 @@ import (
 )
 
 var (
-	ErrDBConnection    = errors.New("database connection error")
-	ErrDBQuery         = errors.New("database query error")
-	ErrDBScan          = errors.New("database scan error")
-	ErrCreate          = errors.New("create error")
-	ErrUpdate          = errors.New("update error")
-	ErrDelete          = errors.New("delete error")
-	ErrTaskNotFound    = errors.New("task not found")
-	ErrPropletNotFound = errors.New("proplet not found")
-	ErrNotFound        = errors.New("not found")
+	ErrDBConnection    = errors.New("数据库连接错误")
+	ErrDBQuery         = errors.New("数据库查询错误")
+	ErrDBScan          = errors.New("数据库扫描错误")
+	ErrCreate          = errors.New("创建错误")
+	ErrUpdate          = errors.New("更新错误")
+	ErrDelete          = errors.New("删除错误")
+	ErrTaskNotFound    = errors.New("未找到任务")
+	ErrPropletNotFound = errors.New("未找到螺旋桨")
+	ErrNotFound        = errors.New("未找到")
 )
 
 type TaskMetrics struct {
@@ -105,7 +105,7 @@ type Database struct {
 func NewDatabase(path string) (*Database, error) {
 	db, err := sqlx.Connect("sqlite3", path)
 	if err != nil {
-		return nil, fmt.Errorf("%w: %w", ErrDBConnection, err)
+		return nil, fmt.Errorf("%w：%w", ErrDBConnection, err)
 	}
 
 	db.SetMaxOpenConns(25)
@@ -248,7 +248,7 @@ func (db *Database) Migrate() error {
 
 	_, err := migrate.Exec(db.DB.DB, "sqlite3", migrations, migrate.Up)
 	if err != nil {
-		return fmt.Errorf("database migration error: %w", err)
+		return fmt.Errorf("数据库迁移错误：%w", err)
 	}
 
 	return nil

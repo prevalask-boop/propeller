@@ -143,7 +143,7 @@ func TestShutdownPreventsNewTasks(t *testing.T) {
 			name:       "StartTask rejected after shutdown",
 			taskName:   "pre-shutdown-task",
 			taskState:  task.Pending,
-			errContain: "shutting down",
+			errContain: "服务正在关闭",
 		},
 	}
 
@@ -179,7 +179,7 @@ func TestShutdownPreventsNewJobs(t *testing.T) {
 			name:       "StartJob rejected after shutdown",
 			jobName:    "test-job",
 			taskName:   "job-task-1",
-			errContain: "shutting down",
+			errContain: "服务正在关闭",
 		},
 	}
 

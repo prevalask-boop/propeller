@@ -21,10 +21,10 @@ func (r *taskRepo) Create(ctx context.Context, t task.Task) (task.Task, error) {
 	key := []byte("task:" + t.ID)
 	val, err := json.Marshal(t)
 	if err != nil {
-		return task.Task{}, fmt.Errorf("marshal error: %w", err)
+		return task.Task{}, fmt.Errorf("编组错误：%w", err)
 	}
 	if err := r.db.set(key, val); err != nil {
-		return task.Task{}, fmt.Errorf("%w: %w", ErrCreate, err)
+		return task.Task{}, fmt.Errorf("%w：%w", ErrCreate, err)
 	}
 
 	return t, nil
@@ -38,7 +38,7 @@ func (r *taskRepo) Get(ctx context.Context, id string) (task.Task, error) {
 	}
 	var t task.Task
 	if err := json.Unmarshal(val, &t); err != nil {
-		return task.Task{}, fmt.Errorf("unmarshal error: %w", err)
+		return task.Task{}, fmt.Errorf("解组错误：%w", err)
 	}
 
 	return t, nil
@@ -48,10 +48,10 @@ func (r *taskRepo) Update(ctx context.Context, t task.Task) error {
 	key := []byte("task:" + t.ID)
 	val, err := json.Marshal(t)
 	if err != nil {
-		return fmt.Errorf("marshal error: %w", err)
+		return fmt.Errorf("编组错误：%w", err)
 	}
 	if err := r.db.set(key, val); err != nil {
-		return fmt.Errorf("%w: %w", ErrUpdate, err)
+		return fmt.Errorf("%w：%w", ErrUpdate, err)
 	}
 
 	return nil
@@ -71,7 +71,7 @@ func (r *taskRepo) List(ctx context.Context, offset, limit uint64) ([]task.Task,
 	for i, val := range values {
 		var t task.Task
 		if err := json.Unmarshal(val, &t); err != nil {
-			return nil, 0, fmt.Errorf("unmarshal error: %w", err)
+			return nil, 0, fmt.Errorf("解组错误：%w", err)
 		}
 		tasks[i] = t
 	}
@@ -119,7 +119,7 @@ func (r *taskRepo) listBy(ctx context.Context, match func(task.Task) bool) ([]ta
 
 			var t task.Task
 			if err := json.Unmarshal(val, &t); err != nil {
-				return fmt.Errorf("unmarshal error: %w", err)
+				return fmt.Errorf("解组错误：%w", err)
 			}
 
 			if match(t) {
@@ -134,7 +134,7 @@ func (r *taskRepo) listBy(ctx context.Context, match func(task.Task) bool) ([]ta
 			return nil, ctxErr
 		}
 
-		return nil, fmt.Errorf("%w: %w", ErrDBQuery, err)
+		return nil, fmt.Errorf("%w：%w", ErrDBQuery, err)
 	}
 
 	return tasks, nil

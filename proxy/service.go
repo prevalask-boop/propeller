@@ -63,7 +63,7 @@ func (s *ProxyService) StreamHTTP(ctx context.Context) error {
 			s.activeFetchMu.Lock()
 			if s.activeFetches >= maxConcurrentFetches {
 				s.activeFetchMu.Unlock()
-				s.logger.Debug("maximum concurrent fetches reached, queuing request",
+				s.logger.Debug("已达到最大并发获取，正在排队请求",
 					slog.String("container", containerName),
 					slog.Int("max_concurrent", maxConcurrentFetches))
 
@@ -78,7 +78,7 @@ func (s *ProxyService) StreamHTTP(ctx context.Context) error {
 				s.activeFetchMu.Lock()
 				s.activeFetches--
 				s.activeFetchMu.Unlock()
-				s.logger.Debug("already fetching container, skipping duplicate request",
+				s.logger.Debug("已经获取容器，跳过重复请求",
 					slog.String("container", containerName))
 
 				continue
@@ -98,26 +98,26 @@ func (s *ProxyService) StreamHTTP(ctx context.Context) error {
 					s.activeFetchMu.Unlock()
 				}()
 
-				s.logger.Info("fetching container from registry",
+				s.logger.Info("从注册表中获取容器",
 					slog.String("container", name))
 
 				chunks, err := s.orasconfig.FetchFromReg(ctx, name, s.orasconfig.ChunkSize)
 				if err != nil {
-					s.logger.Error("failed to fetch container",
+					s.logger.Error("获取容器失败",
 						slog.String("container", name),
 						slog.Any("error", err))
 
 					return
 				}
 
-				s.logger.Info("successfully fetched container, sending chunks",
+				s.logger.Info("成功获取容器，发送块",
 					slog.String("container", name),
 					slog.Int("total_chunks", len(chunks)))
 
 				for _, chunk := range chunks {
 					select {
 					case s.dataChan <- chunk:
-						s.logger.Debug("sent container chunk to MQTT stream",
+						s.logger.Debug("将容器块发送到 MQTT 流",
 							slog.String("container", name),
 							slog.Int("chunk", chunk.ChunkIdx),
 							slog.Int("total", chunk.TotalChunks))
@@ -139,7 +139,7 @@ func (s *ProxyService) StreamMQTT(ctx context.Context) error {
 			return ctx.Err()
 		case chunk := <-s.dataChan:
 			if err := s.pubsub.Publish(ctx, fmt.Sprintf(PubTopic, s.domainID, s.channelID), chunk); err != nil {
-				s.logger.Error("failed to publish container chunk",
+				s.logger.Error("发布容器块失败",
 					slog.Any("error", err),
 					slog.Int("chunk", chunk.ChunkIdx),
 					slog.Int("total", chunk.TotalChunks))
@@ -150,7 +150,7 @@ func (s *ProxyService) StreamMQTT(ctx context.Context) error {
 			containerChunks[chunk.AppName]++
 
 			if containerChunks[chunk.AppName] == chunk.TotalChunks {
-				s.logger.Info("successfully sent all chunks",
+				s.logger.Info("成功发送所有块",
 					slog.String("container", chunk.AppName),
 					slog.Int("total_chunks", chunk.TotalChunks))
 				delete(containerChunks, chunk.AppName)

@@ -55,32 +55,32 @@ func (r *taskRepo) Create(ctx context.Context, t task.Task) (task.Task, error) {
 
 	cliArgs, err := jsonBytes(t.CLIArgs)
 	if err != nil {
-		return task.Task{}, fmt.Errorf("%w: %w", ErrDBQuery, err)
+		return task.Task{}, fmt.Errorf("%w：%w", ErrDBQuery, err)
 	}
 
 	inputs, err := jsonBytes(t.Inputs)
 	if err != nil {
-		return task.Task{}, fmt.Errorf("%w: %w", ErrDBQuery, err)
+		return task.Task{}, fmt.Errorf("%w：%w", ErrDBQuery, err)
 	}
 
 	env, err := jsonBytes(t.Env)
 	if err != nil {
-		return task.Task{}, fmt.Errorf("%w: %w", ErrDBQuery, err)
+		return task.Task{}, fmt.Errorf("%w：%w", ErrDBQuery, err)
 	}
 
 	results, err := jsonBytes(t.Results)
 	if err != nil {
-		return task.Task{}, fmt.Errorf("%w: %w", ErrDBQuery, err)
+		return task.Task{}, fmt.Errorf("%w：%w", ErrDBQuery, err)
 	}
 
 	monitoringProfile, err := jsonBytes(t.MonitoringProfile)
 	if err != nil {
-		return task.Task{}, fmt.Errorf("%w: %w", ErrDBQuery, err)
+		return task.Task{}, fmt.Errorf("%w：%w", ErrDBQuery, err)
 	}
 
 	dependsOn, err := jsonBytes(t.DependsOn)
 	if err != nil {
-		return task.Task{}, fmt.Errorf("%w: %w", ErrDBQuery, err)
+		return task.Task{}, fmt.Errorf("%w：%w", ErrDBQuery, err)
 	}
 
 	_, err = r.db.ExecContext(ctx, query,
@@ -107,7 +107,7 @@ func (r *taskRepo) Create(ctx context.Context, t task.Task) (task.Task, error) {
 		nullString(string(t.Mode)),
 	)
 	if err != nil {
-		return task.Task{}, fmt.Errorf("%w: %w", ErrCreate, err)
+		return task.Task{}, fmt.Errorf("%w：%w", ErrCreate, err)
 	}
 
 	return t, nil
@@ -123,7 +123,7 @@ func (r *taskRepo) Get(ctx context.Context, id string) (task.Task, error) {
 			return task.Task{}, ErrTaskNotFound
 		}
 
-		return task.Task{}, fmt.Errorf("%w: %w", ErrDBQuery, err)
+		return task.Task{}, fmt.Errorf("%w：%w", ErrDBQuery, err)
 	}
 
 	return r.toTask(dbt)
@@ -140,32 +140,32 @@ func (r *taskRepo) Update(ctx context.Context, t task.Task) error {
 
 	cliArgs, err := jsonBytes(t.CLIArgs)
 	if err != nil {
-		return fmt.Errorf("%w: %w", ErrDBQuery, err)
+		return fmt.Errorf("%w：%w", ErrDBQuery, err)
 	}
 
 	inputs, err := jsonBytes(t.Inputs)
 	if err != nil {
-		return fmt.Errorf("%w: %w", ErrDBQuery, err)
+		return fmt.Errorf("%w：%w", ErrDBQuery, err)
 	}
 
 	env, err := jsonBytes(t.Env)
 	if err != nil {
-		return fmt.Errorf("%w: %w", ErrDBQuery, err)
+		return fmt.Errorf("%w：%w", ErrDBQuery, err)
 	}
 
 	results, err := jsonBytes(t.Results)
 	if err != nil {
-		return fmt.Errorf("%w: %w", ErrDBQuery, err)
+		return fmt.Errorf("%w：%w", ErrDBQuery, err)
 	}
 
 	monitoringProfile, err := jsonBytes(t.MonitoringProfile)
 	if err != nil {
-		return fmt.Errorf("%w: %w", ErrDBQuery, err)
+		return fmt.Errorf("%w：%w", ErrDBQuery, err)
 	}
 
 	dependsOn, err := jsonBytes(t.DependsOn)
 	if err != nil {
-		return fmt.Errorf("%w: %w", ErrDBQuery, err)
+		return fmt.Errorf("%w：%w", ErrDBQuery, err)
 	}
 
 	_, err = r.db.ExecContext(ctx, query,
@@ -190,7 +190,7 @@ func (r *taskRepo) Update(ctx context.Context, t task.Task) error {
 		nullString(string(t.Mode)),
 	)
 	if err != nil {
-		return fmt.Errorf("%w: %w", ErrUpdate, err)
+		return fmt.Errorf("%w：%w", ErrUpdate, err)
 	}
 
 	return nil
@@ -200,7 +200,7 @@ func (r *taskRepo) List(ctx context.Context, offset, limit uint64) ([]task.Task,
 	var total uint64
 	err := r.db.GetContext(ctx, &total, "SELECT COUNT(*) FROM tasks")
 	if err != nil {
-		return nil, 0, fmt.Errorf("%w: %w", ErrDBQuery, err)
+		return nil, 0, fmt.Errorf("%w：%w", ErrDBQuery, err)
 	}
 
 	query := `SELECT ` + taskColumns + ` FROM tasks ORDER BY created_at DESC LIMIT $1 OFFSET $2`
@@ -229,7 +229,7 @@ func (r *taskRepo) Delete(ctx context.Context, id string) error {
 	query := `DELETE FROM tasks WHERE id = $1`
 
 	if _, err := r.db.ExecContext(ctx, query, id); err != nil {
-		return fmt.Errorf("%w: %w", ErrDelete, err)
+		return fmt.Errorf("%w：%w", ErrDelete, err)
 	}
 
 	return nil
@@ -238,7 +238,7 @@ func (r *taskRepo) Delete(ctx context.Context, id string) error {
 func (r *taskRepo) scanTasks(ctx context.Context, query string, args ...any) ([]task.Task, error) {
 	rows, err := r.db.QueryContext(ctx, query, args...)
 	if err != nil {
-		return nil, fmt.Errorf("%w: %w", ErrDBQuery, err)
+		return nil, fmt.Errorf("%w：%w", ErrDBQuery, err)
 	}
 	defer rows.Close()
 
@@ -254,19 +254,19 @@ func (r *taskRepo) scanTasks(ctx context.Context, query string, args ...any) ([]
 			&dbt.WorkflowID, &dbt.JobID, &dbt.DependsOn, &dbt.RunIf,
 			&dbt.Kind, &dbt.Mode,
 		); err != nil {
-			return nil, fmt.Errorf("%w: %w", ErrDBScan, err)
+			return nil, fmt.Errorf("%w：%w", ErrDBScan, err)
 		}
 
 		t, err := r.toTask(dbt)
 		if err != nil {
-			return nil, fmt.Errorf("%w: %w", ErrDBScan, err)
+			return nil, fmt.Errorf("%w：%w", ErrDBScan, err)
 		}
 
 		tasks = append(tasks, t)
 	}
 
 	if err := rows.Err(); err != nil {
-		return nil, fmt.Errorf("%w: %w", ErrDBQuery, err)
+		return nil, fmt.Errorf("%w：%w", ErrDBQuery, err)
 	}
 
 	return tasks, nil

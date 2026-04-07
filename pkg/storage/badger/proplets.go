@@ -20,10 +20,10 @@ func (r *propletRepo) Create(ctx context.Context, p proplet.Proplet) error {
 	key := []byte("proplet:" + p.ID)
 	val, err := json.Marshal(p)
 	if err != nil {
-		return fmt.Errorf("marshal error: %w", err)
+		return fmt.Errorf("编组错误：%w", err)
 	}
 	if err := r.db.set(key, val); err != nil {
-		return fmt.Errorf("%w: %w", ErrCreate, err)
+		return fmt.Errorf("%w：%w", ErrCreate, err)
 	}
 
 	return nil
@@ -37,7 +37,7 @@ func (r *propletRepo) Get(ctx context.Context, id string) (proplet.Proplet, erro
 	}
 	var p proplet.Proplet
 	if err := json.Unmarshal(val, &p); err != nil {
-		return proplet.Proplet{}, fmt.Errorf("unmarshal error: %w", err)
+		return proplet.Proplet{}, fmt.Errorf("解组错误：%w", err)
 	}
 
 	return p, nil
@@ -47,10 +47,10 @@ func (r *propletRepo) Update(ctx context.Context, p proplet.Proplet) error {
 	key := []byte("proplet:" + p.ID)
 	val, err := json.Marshal(p)
 	if err != nil {
-		return fmt.Errorf("marshal error: %w", err)
+		return fmt.Errorf("编组错误：%w", err)
 	}
 	if err := r.db.set(key, val); err != nil {
-		return fmt.Errorf("%w: %w", ErrUpdate, err)
+		return fmt.Errorf("%w：%w", ErrUpdate, err)
 	}
 
 	return nil
@@ -70,7 +70,7 @@ func (r *propletRepo) List(ctx context.Context, offset, limit uint64) ([]proplet
 	for i, val := range values {
 		var p proplet.Proplet
 		if err := json.Unmarshal(val, &p); err != nil {
-			return nil, 0, fmt.Errorf("unmarshal error: %w", err)
+			return nil, 0, fmt.Errorf("解组错误：%w", err)
 		}
 		proplets[i] = p
 	}

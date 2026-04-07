@@ -175,7 +175,7 @@ func TestCreateJobCyclicDependencyRejected(t *testing.T) {
 
 	_, _, err := svc.CreateJob(context.Background(), "cyclic-job", tasks, "parallel")
 	require.Error(t, err)
-	assert.Contains(t, err.Error(), "DAG validation failed")
+	assert.Contains(t, err.Error(), "DAG验证失败")
 }
 
 func TestCreateJobEmptyTasksRejected(t *testing.T) {
@@ -184,7 +184,7 @@ func TestCreateJobEmptyTasksRejected(t *testing.T) {
 
 	_, _, err := svc.CreateJob(context.Background(), "empty-job", []task.Task{}, "parallel")
 	require.Error(t, err)
-	assert.Contains(t, err.Error(), "at least one task")
+	assert.Contains(t, err.Error(), "至少一项任务")
 }
 
 func TestListJobsPagination(t *testing.T) {

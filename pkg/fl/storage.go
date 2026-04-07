@@ -17,10 +17,10 @@ type PersistentStorage struct {
 
 func NewPersistentStorage(roundsDir, modelsDir string) (*PersistentStorage, error) {
 	if err := os.MkdirAll(roundsDir, 0o755); err != nil {
-		return nil, fmt.Errorf("failed to create rounds directory: %w", err)
+		return nil, fmt.Errorf("未能创建循环目录：%w", err)
 	}
 	if err := os.MkdirAll(modelsDir, 0o755); err != nil {
-		return nil, fmt.Errorf("failed to create models directory: %w", err)
+		return nil, fmt.Errorf("未创建模型目录：%w", err)
 	}
 
 	return &PersistentStorage{
@@ -36,17 +36,17 @@ func (ps *PersistentStorage) SaveRound(roundID string, state *RoundState) error 
 	// Sanitize roundID to prevent path traversal attacks
 	sanitizedRoundID := sanitizeRoundID(roundID)
 	if sanitizedRoundID == "" {
-		return fmt.Errorf("invalid roundID: %s", roundID)
+		return fmt.Errorf("循环ID：%s", roundID)
 	}
 
 	roundFile := filepath.Join(ps.roundsDir, fmt.Sprintf("round_%s.json", sanitizedRoundID))
 	data, err := json.MarshalIndent(state, "", "  ")
 	if err != nil {
-		return fmt.Errorf("failed to marshal round state: %w", err)
+		return fmt.Errorf("未能编组轮状态：%w", err)
 	}
 
 	if err := os.WriteFile(roundFile, data, 0o644); err != nil {
-		return fmt.Errorf("failed to write round file: %w", err)
+		return fmt.Errorf("发送文件失败：%w", err)
 	}
 
 	return nil
@@ -59,18 +59,18 @@ func (ps *PersistentStorage) LoadRound(roundID string) (*RoundState, error) {
 	// Sanitize roundID to prevent path traversal attacks
 	sanitizedRoundID := sanitizeRoundID(roundID)
 	if sanitizedRoundID == "" {
-		return nil, fmt.Errorf("invalid roundID: %s", roundID)
+		return nil, fmt.Errorf("循环ID：%s", roundID)
 	}
 
 	roundFile := filepath.Join(ps.roundsDir, fmt.Sprintf("round_%s.json", sanitizedRoundID))
 	data, err := os.ReadFile(roundFile)
 	if err != nil {
-		return nil, fmt.Errorf("failed to read round file: %w", err)
+		return nil, fmt.Errorf("无法读取问卷文件：%w", err)
 	}
 
 	var state RoundState
 	if err := json.Unmarshal(data, &state); err != nil {
-		return nil, fmt.Errorf("failed to unmarshal round state: %w", err)
+		return nil, fmt.Errorf("无法解组轮状态：%w", err)
 	}
 
 	return &state, nil
@@ -106,11 +106,11 @@ func (ps *PersistentStorage) SaveModel(version int, model Model) error {
 	modelFile := filepath.Join(ps.modelsDir, fmt.Sprintf("model_v%d.json", version))
 	data, err := json.MarshalIndent(model, "", "  ")
 	if err != nil {
-		return fmt.Errorf("failed to marshal model: %w", err)
+		return fmt.Errorf("未编组模型：%w", err)
 	}
 
 	if err := os.WriteFile(modelFile, data, 0o644); err != nil {
-		return fmt.Errorf("failed to write model file: %w", err)
+		return fmt.Errorf("无法写入模型文件：%w", err)
 	}
 
 	return nil
@@ -123,12 +123,12 @@ func (ps *PersistentStorage) LoadModel(version int) (*Model, error) {
 	modelFile := filepath.Join(ps.modelsDir, fmt.Sprintf("model_v%d.json", version))
 	data, err := os.ReadFile(modelFile)
 	if err != nil {
-		return nil, fmt.Errorf("failed to read model file: %w", err)
+		return nil, fmt.Errorf("无法读取模型文件：%w", err)
 	}
 
 	var model Model
 	if err := json.Unmarshal(data, &model); err != nil {
-		return nil, fmt.Errorf("failed to unmarshal model: %w", err)
+		return nil, fmt.Errorf("无法解组模型：%w", err)
 	}
 
 	return &model, nil

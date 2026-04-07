@@ -270,7 +270,7 @@ func decodeUploadTaskFileReq(_ context.Context, r *http.Request) (any, error) {
 	defer file.Close()
 
 	if !strings.HasSuffix(header.Filename, ".wasm") {
-		return nil, errors.Join(apiutil.ErrValidation, errors.New("invalid file extension"))
+		return nil, errors.Join(apiutil.ErrValidation, errors.New("无效的文件扩展名"))
 	}
 	data, err := io.ReadAll(file)
 	if err != nil {
